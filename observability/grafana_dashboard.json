@@ -1,0 +1,210 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_CLOUDWATCH",
+      "label": "CloudWatch",
+      "description": "AWS CloudWatch datasource",
+      "type": "datasource",
+      "pluginId": "cloudwatch",
+      "pluginName": "CloudWatch"
+    }
+  ],
+  "title": "CDRCA — Agent Observability",
+  "uid": "cdrca-agent-v1",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "1m",
+  "time": { "from": "now-3h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Tool Call Volume by Tool (1m)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "${DS_CLOUDWATCH}" },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "us-east-1",
+          "namespace": "CDRCA/ToolLatency",
+          "metricName": "CallCount",
+          "statistics": ["Sum"],
+          "period": "60",
+          "dimensions": { "ToolName": ["*"] },
+          "matchExact": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "min": 0 }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Tool P95 Latency (ms) — last 3h",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "${DS_CLOUDWATCH}" },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "us-east-1",
+          "namespace": "CDRCA/ToolLatency",
+          "metricName": "P95DurationMs",
+          "statistics": ["Average"],
+          "period": "60",
+          "dimensions": { "ToolName": ["*"] },
+          "matchExact": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "min": 0 },
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 5000 },
+            { "color": "red", "value": 20000 }
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Tool Failure Rate (%)",
+      "type": "gauge",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 8 },
+      "datasource": { "type": "cloudwatch", "uid": "${DS_CLOUDWATCH}" },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "us-east-1",
+          "namespace": "CDRCA/ToolLatency",
+          "metricName": "FailureRate",
+          "statistics": ["Average"],
+          "period": "300",
+          "dimensions": {}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 5 },
+              { "color": "red", "value": 20 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Investigations — Confidence Distribution (last 24h)",
+      "type": "histogram",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 8 },
+      "datasource": { "type": "cloudwatch", "uid": "${DS_CLOUDWATCH}" },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "us-east-1",
+          "namespace": "CDRCA/Investigation",
+          "metricName": "FinalConfidence",
+          "statistics": ["SampleCount"],
+          "period": "86400",
+          "dimensions": {}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percentunit", "min": 0, "max": 1 }
+      }
+    },
+    {
+      "id": 5,
+      "title": "LLM Token Cost (input + output, last 1h)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 8 },
+      "datasource": { "type": "cloudwatch", "uid": "${DS_CLOUDWATCH}" },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "us-east-1",
+          "namespace": "CDRCA/LLM",
+          "metricName": "TotalTokens",
+          "statistics": ["Sum"],
+          "period": "3600",
+          "dimensions": {}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "min": 0 }
+      }
+    },
+    {
+      "id": 6,
+      "title": "HITL Notices (last 24h) — CRITICAL tickets requiring review",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 14 },
+      "datasource": { "type": "cloudwatch", "uid": "${DS_CLOUDWATCH}" },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "us-east-1",
+          "namespace": "CDRCA/Investigation",
+          "metricName": "HitlNoticeCount",
+          "statistics": ["Sum"],
+          "period": "86400",
+          "dimensions": {}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Active Prompt Version",
+      "type": "text",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 14 },
+      "options": {
+        "mode": "markdown",
+        "content": "Prompt version is injected into every structlog event.\nFilter CloudWatch Logs Insights with:\n```\nfields prompt_version | stats count() by prompt_version\n```"
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "prompt_version",
+        "label": "Prompt Version",
+        "type": "query",
+        "datasource": { "type": "cloudwatch", "uid": "${DS_CLOUDWATCH}" },
+        "refresh": 2,
+        "query": "dimension_values(us-east-1, CDRCA/ToolLatency, CallCount, PromptVersion)"
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "name": "Deployments",
+        "type": "dashboard",
+        "iconColor": "blue",
+        "enable": true
+      }
+    ]
+  }
+}

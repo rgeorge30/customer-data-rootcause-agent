@@ -1,0 +1,58 @@
+# ── Python runtime ────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+*.so
+
+# ── Virtual environment ────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Secrets — NEVER commit these ──────────────────────────────────────────────
+# .env.example IS committed (it documents vars, contains no real secrets)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ── Test & coverage artefacts ─────────────────────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.lcov
+
+# ── Agent output reports ──────────────────────────────────────────────────────
+# Generated .docx reports may contain confidential investigation findings.
+CDRCA_Report_*.docx
+
+# ── Investigation ticket inputs ───────────────────────────────────────────────
+# Ticket files (.docx) can contain customer PII; keep them out of the repo.
+# Put sample/anonymised fixtures in tests/fixtures/ and list them explicitly.
+*.docx
+# Allow .docx files explicitly placed in test fixtures to be committed.
+!tests/fixtures/**/*.docx
+
+# ── Ad hoc scratch files ──────────────────────────────────────────────────────
+pytest_phase2.txt
+pytest_phase2b.txt
+
+# ── Build / packaging ─────────────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+
+# ── IDE / editor ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

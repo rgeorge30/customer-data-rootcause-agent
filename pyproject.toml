@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "customer-data-rootcause-agent"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["schemas*", "tools*", "utils*", "infra*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = [
+    "--tb=short",
+]
+markers = [
+    "unit: Unit tests — no external services required",
+    "integration: Integration tests — requires real AWS credentials and Claude API key",
+]
+
+[tool.coverage.run]
+source = ["schemas", "tools", "utils"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
